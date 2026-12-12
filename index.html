@@ -161,6 +161,17 @@ details.hmore summary::-webkit-details-marker{display:none}
 .sheet .small{font-size:13px;text-align:center;margin-top:10px}
 .sheet #code{font:400 34px/1 Anton,Impact,sans-serif;letter-spacing:.3em;text-align:center;min-height:60px}
 .sheet .row2{display:flex;justify-content:space-between;gap:10px}
+
+.hbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:12px;margin-top:16px;background:#18243a;border:1.5px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.hbar span{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.hbar b{display:block;font:400 28px/1.1 Anton,Impact,sans-serif;color:var(--leaf);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hbar .go{width:auto;flex:1;margin:0;min-height:54px;font-size:20px}
+.hdone{display:grid;gap:10px;margin-top:14px}.hdone .go{margin:0}
+#hf.done .hsec,#hf.done #hdays,#hf.done #hd,#hf.done #hmore,#hf.done #hbar{display:none!important}
+#hf.done .claim{margin-top:6px;box-shadow:0 0 0 4px rgba(159,220,177,.25)}
+@keyframes nudge{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake{animation:nudge .35s}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
 @media(prefers-reduced-motion:reduce){.col i,button.go{transition:none}}
 @media(max-width:560px){.xl span:nth-child(even){visibility:hidden}.nav h2{min-width:0;font-size:18px}.brand{flex-direction:column;align-items:flex-start;gap:4px}.brand>span{padding-left:50px;margin-top:-6px}}
 </style>
@@ -212,7 +223,7 @@ details.hmore summary::-webkit-details-marker{display:none}
     </details>
 
     <div class="claim" aria-live="polite">
-      <span class="lbl">You claim</span>
+      <span class="lbl" id="hc_lbl">You claim</span>
       <b class="fig" id="hc_claim">$0</b>
       <dl>
         <div><dt>Bar</dt><dd id="hc_bar">$0</dd></div>
@@ -222,7 +233,14 @@ details.hmore summary::-webkit-details-marker{display:none}
       </dl>
       <small id="hc_note">Enter your checkout numbers. The math updates as you type.</small>
     </div>
-    <button class="go" type="submit" id="hsave">Fold it in</button>
+    <div class="hbar" id="hbar">
+      <div><span>You claim</span><b id="hb_claim">$0</b></div>
+      <button class="go" type="submit" id="hsave">Fold it in</button>
+    </div>
+    <div class="hdone" id="hdone" hidden>
+      <button type="button" class="go" id="hagain">Log another shift</button>
+      <button type="button" class="ghost" id="hedit">Edit this shift</button>
+    </div>
     <div class="editbar" id="heditbar" hidden>
       <button type="button" class="ghost" id="hcancel">Cancel</button>
       <button type="button" class="ghost" id="hdel" style="color:#ffb3a7">Delete this day</button>
@@ -310,9 +328,9 @@ details.hmore summary::-webkit-details-marker{display:none}
     </div>
 
     <div class="grp">
-      <h3>Backup</h3>
+      <h3>Your own copy</h3>
       <p id="bkinfo"></p>
-      <div class="btns"><button type="button" class="ghost" id="bk">Back up my tips</button><button type="button" class="ghost" id="rs">Restore a backup</button></div>
+      <div class="btns"><button type="button" class="ghost" id="bk">Download a copy</button><button type="button" class="ghost" id="rs">Restore from a copy</button></div>
       <input type="file" id="rsf" accept=".json,application/json" hidden>
     </div>
 
@@ -432,15 +450,15 @@ function render(){
 
 function renderBackup(){
   const n=live().length,days=lastBackup?Math.floor((Date.now()-lastBackup)/864e5):null;
-  if(Sync.user){$('bkinfo').textContent='Your account keeps a copy automatically. A backup file is optional.';$('bkinfo').className='';return}
-  if(!n){$('bkinfo').textContent='A backup file is how you get your tips back if this phone\'s data is cleared.';$('bkinfo').className='';return}
-  $('bkinfo').textContent=lastBackup?'Last backup: '+new Date(lastBackup).toLocaleDateString()+(days>=14?' — time for a new one.':'.'):'No backup yet. Tap "Back up my tips" and save the file somewhere safe.';
+  if(Sync.user){$('bkinfo').textContent='Your account already keeps your tips safe. A file copy is optional.';$('bkinfo').className='';return}
+  if(!n){$('bkinfo').textContent='A file with all your tips, for safekeeping or moving to another phone.';$('bkinfo').className='';return}
+  $('bkinfo').textContent=lastBackup?'Last copy saved '+new Date(lastBackup).toLocaleDateString()+(days>=14?' — time for a fresh one.':'.'):'No copy yet. Tap "Download a copy" and keep the file somewhere safe.';
   $('bkinfo').className=!lastBackup||days>=14?'warn':'';
 }
 function renderNudge(){
   const n=live().length;let text='';
   if(n&&!Sync.user){
-    if(!Sync.ready&&(!lastBackup||Date.now()-lastBackup>14*864e5)){text='Your tips live on this phone. Save a backup copy now and then.';$('nudgeBtn').textContent='Back up'}
+    if(!Sync.ready&&(!lastBackup||Date.now()-lastBackup>14*864e5)){text='Your tips live on this phone. Save a copy now and then.';$('nudgeBtn').textContent='Download a copy'}
   }
   $('nudge').hidden=!text;$('nudgeText').textContent=text;
 }
@@ -541,7 +559,7 @@ function hocLive(){
   $('hc_note').textContent=!c.tips?'Enter your checkout numbers. The math updates as you type.':
     (!(+$('h_srv').value>0&&+$('h_sa').value>0)?'Add servers and SAs to work out the SA tip-out.':
     'From '+money(c.tips)+' in tips'+(c.net?' on '+money(c.net)+' in sales ('+Math.round(c.tips/c.net*1000)/10+'%)':'')+(c.pshare?' + '+money(c.pshare)+' prix fixe share':'')+'.');
-  $('hsave').disabled=!c.tips&&!c.pshare;
+  $('hsave').disabled=false;$('hb_claim').textContent=money(c.claim);
 }
 function hPick(which,val){
   document.querySelectorAll('#hdays button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===which));
@@ -551,10 +569,11 @@ function hPick(which,val){
 function hocReset(){
   hocEditing=null;HF.forEach(k=>{const e=$('h_'+k);if(e)e.value=''});$('h_note').value='';$('h_fr').checked=false;$('h_prix').checked=false;$('prixF').hidden=true;
   const last=get('ab-hoccrew',null);if(last){if(last.srv)$('h_srv').value=last.srv;if(last.sa)$('h_sa').value=last.sa;$('h_fr').checked=!!last.fr}
+  $('hf').classList.remove('done');$('hdone').hidden=true;$('hc_lbl').textContent='You claim';
   $('hdays').hidden=false;hPick('today');$('hftitle').textContent='HoC shift';$('hsave').textContent='Fold it in';$('heditbar').hidden=true;hocLive();
 }
 function hocLoad(k){
-  const t=tips[k],h=t.hoc||{};hocEditing=k;
+  const t=tips[k],h=t.hoc||{};hocEditing=k;$('hf').classList.remove('done');$('hdone').hidden=true;$('hc_lbl').textContent='You claim';
   HF.forEach(f=>{const e=$('h_'+f);if(e)e.value=h[f]!=null&&h[f]!==0?h[f]:''});
   $('h_hrs').value=t.hours||'';$('h_note').value=t.note&&t.note!=='HoC'?t.note:'';
   $('h_fr').checked=!!h.fr;$('h_prix').checked=!!h.prix;$('prixF').hidden=!h.prix;
@@ -568,16 +587,26 @@ $('hdays').addEventListener('click',e=>{const b=e.target.closest('button[data-da
 $('hf').addEventListener('submit',e=>{
   e.preventDefault();
   const date=$('hd').value;if(!DATE_RE.test(date)){$('hmsg').textContent='Pick a date.';$('hmsg').className='msg err';return}
-  const v=hocRead(),c=hocCalc(v);if(!c.tips&&!c.pshare){$('hmsg').textContent='Add your card or cash tips.';$('hmsg').className='msg err';return}
+  const v=hocRead(),c=hocCalc(v);if(!c.tips&&!c.pshare){$('hmsg').textContent='Add your card or cash tips first.';$('hmsg').className='msg err';
+    const box=$('h_cc');box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');box.focus();return}
   const h=cleanHoc(v);delete h.hrs;
   const existed=!hocEditing&&tips[date]&&!tips[date].del;
   if(hocEditing&&hocEditing!==date)delTip(hocEditing);
   setTip(date,{amount:c.claim,hours:+v.hrs||0,note:$('h_note').value.trim()||'HoC',hoc:h});
   put('ab-hoccrew',{srv:v.srv,sa:v.sa,fr:v.fr});
-  const r=rel(date);$('hmsg').className='msg';$('hmsg').textContent=(existed||hocEditing?'Updated':'Saved')+' — you claim '+money(c.claim)+' for '+(r===nice(date)?r:r.toLowerCase())+'.';
-  anchor=parse(date);hocReset();render();
+  const r=rel(date),wasEdit=!!hocEditing;
+  hocEditing=null;savedHoc=date;anchor=parse(date);render();
+  // Keep the result on screen: the card becomes the receipt for this shift.
+  $('hf').classList.add('done');$('heditbar').hidden=true;$('hdone').hidden=false;$('hmsg').textContent='';
+  $('hftitle').textContent=(existed||wasEdit?'Updated':'Saved')+' · '+(r===nice(date)?r:r);
+  $('hc_lbl').textContent='You claimed';
+  $('hc_note').textContent='From '+money(c.tips)+' in tips · tipped out '+money(c.to)+' ('+Math.round(c.pct*1000)/10+'%)'+(c.net?' · '+money(c.net)+' in sales':'')+'.';
+  $('hf').scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('hcancel').addEventListener('click',()=>{hocReset();$('hmsg').textContent=''});
+let savedHoc=null;
+$('hagain').addEventListener('click',()=>{hocReset();$('hf').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('h_cc').focus(),300)});
+$('hedit').addEventListener('click',()=>{if(savedHoc&&tips[savedHoc])hocLoad(savedHoc)});
 $('hdel').addEventListener('click',()=>{const k=hocEditing,old={...tips[k]};delTip(k);hocReset();render();toast('Deleted '+nice(k)+'.',()=>{setTip(k,old);render()})});
 
 /* ---------- Quick / HoC switch ---------- */
@@ -635,7 +664,7 @@ $('bk').addEventListener('click',()=>{
 });
 $('rs').addEventListener('click',()=>{
   if(pendingRestore){const n=pendingRestore.count;for(const[k,v]of Object.entries(pendingRestore.tips))setTip(k,v);
-    pendingRestore=null;$('rs').textContent='Restore a backup';render();toast('Restored '+n+' days.');return}
+    pendingRestore=null;$('rs').textContent='Restore from a copy';render();toast('Restored '+n+' days.');return}
   $('rsf').value='';$('rsf').click();
 });
 $('rsf').addEventListener('change',()=>{
@@ -646,10 +675,10 @@ $('rsf').addEventListener('change',()=>{
     for(const[k,v]of Object.entries(src)){if(DATE_RE.test(k)&&v&&!v.del&&isFinite(+v.amount))clean[k]={amount:+v.amount,hours:+v.hours||0,note:String(v.note||'').slice(0,120),...(v.hoc&&typeof v.hoc==='object'?{hoc:cleanHoc(v.hoc)}:{})}}
     const count=Object.keys(clean).length;if(!count)throw 0;
     pendingRestore={tips:clean,count};$('rs').textContent='Tap to restore '+count+' days';
-    setTimeout(()=>{if(pendingRestore&&pendingRestore.tips===clean){pendingRestore=null;$('rs').textContent='Restore a backup'}},15000);
-  }).catch(()=>toast('That file isn\'t an Apronbook backup.'));
+    setTimeout(()=>{if(pendingRestore&&pendingRestore.tips===clean){pendingRestore=null;$('rs').textContent='Restore from a copy'}},15000);
+  }).catch(()=>toast('That file isn\'t an Apronbook copy.'));
 });
-$('nudgeBtn').addEventListener('click',()=>{$('bk').click();toast('Backup saved. Keep the file somewhere safe, like iCloud Drive.')});
+$('nudgeBtn').addEventListener('click',()=>{$('bk').click();toast('Copy saved. Keep the file somewhere safe, like iCloud Drive.')});
 
 /* ---------- optional account sync (Supabase) ---------- */
 const Sync={ready:false,user:null,sb:null,busy:false,timer:null,last:get('ab-lastsync',null),
