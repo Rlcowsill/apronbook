@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apronbook — What'd you walk with?</title>
+<meta name="description" content="Apronbook is a simple tip tracker for servers. Log your tips. See what you made.">
+<meta name="theme-color" content="#d93a2b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apronbook">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain and quick, for tired thumbs at the end of a shift.
+   IDEA: a server's guest check — ruled ticket, stamped total.
+   PICTURE: one big "tonight" ticket, then the week's stamped total.
+   COLOUR and TYPE: white paper, near-black ink, tomato red; Archivo + Inter.
+   LAYOUT: brand, ticket, totals, history, one "More" drawer for everything else. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121316);--paper:light-dark(#ffffff,#1c1d22);--ink:light-dark(#16181d,#eef0f3);--mute:light-dark(#62656d,#a3a7b0);--rule:light-dark(#e3e1da,#2c2e35);--red:light-dark(#d93a2b,#ff6a58);--redsoft:light-dark(#fde7e3,#3a1f1c);--green:light-dark(#1f7a45,#5fd08e)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h2,.num{font-family:Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
+h2{font-size:22px;margin:0;font-weight:700}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(14px,3vw,32px) 16px 48px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brand b{font:800 26px/1 Archivo,sans-serif;display:block}
+.brand span{font:600 14px Archivo,sans-serif;color:var(--red)}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:20px}
+.sec{margin-top:18px}
+.ticket{background-image:repeating-linear-gradient(var(--paper) 0 47px,var(--rule) 47px 48px);background-position:0 30px}
+.when{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.when h2{font-size:24px}
+.when input{width:auto;min-width:150px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;width:100%;min-height:48px}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:1px;border-color:transparent}
+.amtbox{position:relative}
+.amtbox span{position:absolute;left:16px;top:50%;transform:translateY(-50%);font:800 40px Archivo,sans-serif;color:var(--mute)}
+.amt{font:800 56px/1 Archivo,sans-serif;padding:14px 14px 14px 48px;min-height:88px}
+.amt::placeholder{color:var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-top:14px}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+button.go{background:var(--red);border-color:var(--red);color:#fff;width:100%;margin-top:16px;font-size:19px;min-height:56px}
+.link{border:0;padding:8px 0;min-height:44px;color:var(--red);background:none}
+.ghost{border-color:var(--rule)}
+.msg{min-height:24px;font-size:15px;margin-top:10px;text-align:center;color:var(--green);font-weight:600}
+.msg.err{color:var(--red)}
+.editbar{display:flex;gap:10px;margin-top:10px}.editbar button{flex:1}
+.totals{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
+.tot{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px}
+.tot b{display:block;font:800 26px/1.1 Archivo,sans-serif;white-space:nowrap}
+.tot.main{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tot.main b{font-size:clamp(30px,8vw,40px)}
+.tot span{font-size:14px;opacity:.75}
+.nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--redsoft);border-radius:14px;padding:12px 16px;margin-top:18px}
+.nudge p{margin:0;font-size:15px}.nudge button{flex:none}
+.bar-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tabs{display:flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.tabs button{border:0;border-radius:0;min-width:76px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.nav{display:flex;align-items:center;gap:6px}
+.nav h2{min-width:11ch;text-align:center;font-size:18px}
+.nav button{padding:8px 14px;border-color:var(--rule)}
+.psum{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute);margin-bottom:14px}
+.psum b{color:var(--ink)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:170px;border-bottom:2px solid var(--ink);padding-top:22px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.col i{display:block;width:100%;max-width:44px;background:var(--ink);border-radius:4px 4px 0 0;transition:height .3s}
+.col.hi i{background:var(--red)}
+.col em{font-style:normal;font-size:12px;color:var(--mute);position:absolute;top:-20px;white-space:nowrap}
+.chart.many em{display:none}
+.xl{display:flex;gap:4px;margin-top:6px}.xl span{flex:1;text-align:center;font-size:12px;color:var(--mute);overflow:hidden}
+.list{list-style:none;margin:14px 0 0;padding:0}
+.list button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:12px 4px;min-height:60px;text-align:left;font-weight:500}
+.list button:hover{background:var(--bg)}
+.list small{display:block;color:var(--mute);font-size:13px;font-weight:400;white-space:normal}
+.list .amt2{font:700 20px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:20px 0;text-align:center}
+details.more summary{cursor:pointer;font:700 20px Archivo,sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+details.more summary::after{content:"+";font-size:26px;color:var(--red)}
+details.more[open] summary::after{content:"–"}
+.grp{border-top:1px solid var(--rule);margin-top:16px;padding-top:16px}
+.grp h3{font:700 17px Archivo,sans-serif;margin:0 0 4px}
+.grp p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.warn{color:var(--red)!important;font-weight:600}
+.ok{color:var(--green)!important;font-weight:600}
+.tip{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--redsoft);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.tip p{margin:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:14px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:5;max-width:calc(100% - 32px)}
+.toast button{color:var(--paper);border-color:transparent;min-height:40px;padding:6px 14px;background:rgba(255,255,255,.12)}
+footer{margin-top:24px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){.col i{transition:none}}
+@media(max-width:560px){.totals{grid-template-columns:1fr 1fr}.tot.main{grid-column:1/-1}.xl span:nth-child(even){visibility:hidden}.nav h2{min-width:0;font-size:17px}.when h2{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="/icon-192.png" alt=""><div><b>Apronbook</b><span>What'd you walk with?</span></div></div>
+
+  <div class="tip" id="install" hidden>
+    <p><b>Add Apronbook to your home screen.</b> Tap Share, then <b>Add to Home Screen</b>. It opens like an app.</p>
+    <button type="button" class="ghost" id="installX" aria-label="Hide this tip" style="min-height:40px;padding:6px 12px">✕</button>
+  </div>
+
+  <form class="card ticket" id="f" autocomplete="off">
+    <div class="when">
+      <h2 id="ftitle">Tonight</h2>
+      <input type="date" id="d" aria-label="Date" required>
+    </div>
+    <label for="a" id="alabel">What'd you walk with?</label>
+    <div class="amtbox"><span>$</span><input class="amt" type="number" id="a" inputmode="decimal" step="0.01" min="0" placeholder="0" required></div>
+    <button type="button" class="link" id="moreBtn" aria-expanded="false" aria-controls="extra">+ Add hours or a note</button>
+    <div id="extra" hidden>
+      <div class="row">
+        <div><label for="h">Hours</label><input type="number" id="h" inputmode="decimal" step="0.25" min="0" placeholder="6"></div>
+        <div><label for="nt">Note</label><input id="nt" maxlength="120" placeholder="Double, patio, party…"></div>
+      </div>
+    </div>
+    <button class="go" type="submit" id="save">Save</button>
+    <div class="editbar" id="editbar" hidden>
+      <button type="button" class="ghost" id="cancelEdit">Cancel</button>
+      <button type="button" class="ghost" id="delBtn" style="color:var(--red)">Delete this day</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <div class="totals sec">
+    <div class="tot main"><b class="num" id="wk">$0</b><span id="wklabel">This week</span></div>
+    <div class="tot"><b class="num" id="mo">$0</b><span id="molabel">This month</span></div>
+    <div class="tot"><b class="num" id="yr">$0</b><span id="yrlabel">This year</span></div>
+  </div>
+
+  <div class="nudge" id="nudge" hidden>
+    <p id="nudgeText"></p>
+    <button type="button" class="ghost" id="nudgeBtn" style="min-height:40px">Fix it</button>
+  </div>
+
+  <section class="card sec">
+    <div class="bar-head">
+      <div class="tabs" role="group" aria-label="Period">
+        <button type="button" data-v="week" aria-pressed="true">Week</button>
+        <button type="button" data-v="month" aria-pressed="false">Month</button>
+        <button type="button" data-v="year" aria-pressed="false">Year</button>
+      </div>
+      <div class="nav">
+        <button type="button" id="prev" aria-label="Previous">‹</button>
+        <h2 id="ptitle">–</h2>
+        <button type="button" id="next" aria-label="Next">›</button>
+      </div>
+    </div>
+    <div class="psum"><span><b id="pt">$0</b> total</span><span><b id="pd">0</b> shifts</span><span><b id="pa">$0</b> per shift</span><span id="phw" hidden><b id="ph">$0</b> per hour</span></div>
+    <div class="chart" id="chart"></div>
+    <div class="xl" id="xl"></div>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="listHint" hidden>Tap a day to change or delete it.</p>
+  </section>
+
+  <details class="card sec more" id="more">
+    <summary>More</summary>
+
+    <div class="grp" id="acct" hidden>
+      <h3>Your account</h3>
+      <div id="acctOut">
+        <p>Sign in to keep your tips safe and see them on every device. No password — we email you a code.</p>
+        <form id="emailF" class="btns"><input type="email" id="email" placeholder="you@email.com" autocomplete="email" required style="flex:1 1 220px"><button type="submit" id="emailBtn">Email me a code</button></form>
+        <form id="codeF" class="btns" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="10" required style="flex:1 1 160px"><button type="submit" id="codeBtn">Sign in</button></form>
+      </div>
+      <div id="acctIn" hidden>
+        <p id="acctInfo"></p>
+        <div class="btns"><button type="button" class="ghost" id="syncNow">Sync now</button><button type="button" class="ghost" id="signOut">Sign out</button></div>
+      </div>
+      <p id="acctMsg" style="margin-top:10px"></p>
+    </div>
+
+    <div class="grp">
+      <h3>Spreadsheets</h3>
+      <p>Opens in Excel, Google Sheets or Numbers.</p>
+      <div class="btns"><button type="button" class="ghost" id="xp">This <span id="xpname">week</span></button><button type="button" class="ghost" id="xa">All tips</button></div>
+    </div>
+
+    <div class="grp">
+      <h3>Backup</h3>
+      <p id="bkinfo"></p>
+      <div class="btns"><button type="button" class="ghost" id="bk">Back up my tips</button><button type="button" class="ghost" id="rs">Restore a backup</button></div>
+      <input type="file" id="rsf" accept=".json,application/json" hidden>
+    </div>
+
+    <div class="grp">
+      <h3>Week starts on</h3>
+      <select id="ws" style="width:auto;margin-top:6px"><option value="0">Sunday</option><option value="1">Monday</option></select>
+    </div>
+  </details>
+
+  <footer><span id="where">Your tips are saved on this device.</span><a href="/privacy/">Privacy</a></footer>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastBtn">Undo</button></div>
+
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DATE_RE=/^\d{4}-\d\d-\d\d$/;
+const nice=k=>{const d=parse(k);return DAY[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate()};
+
+/* ---------- storage (this device first) ---------- */
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+/* tips: { 'YYYY-MM-DD': {amount, hours, note, u: updatedMs, del?: true} } */
+let tips=get('ab-tips',{}), weekStart=get('ab-ws',0), lastBackup=get('ab-backup',null);
+let view='week', anchor=new Date(), editing=null, pendingRestore=null, undo=null, toastTimer=null;
+const saveAll=()=>put('ab-tips',tips);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+$('ws').value=String(weekStart);
+
+const live=()=>Object.keys(tips).filter(k=>!tips[k].del);
+function range(v,a){
+  const y=a.getFullYear(),m=a.getMonth();
+  if(v==='week'){const s=new Date(y,m,a.getDate()-((a.getDay()-weekStart+7)%7));return[s,new Date(s.getFullYear(),s.getMonth(),s.getDate()+6)]}
+  if(v==='month')return[new Date(y,m,1),new Date(y,m+1,0)];
+  return[new Date(y,0,1),new Date(y,11,31)];
+}
+const inRange=r=>{const a=ymd(r[0]),b=ymd(r[1]);return live().filter(k=>k>=a&&k<=b).sort()};
+const sum=ks=>ks.reduce((t,k)=>t+(+tips[k].amount||0),0);
+const hrs=ks=>ks.reduce((t,k)=>t+(+tips[k].hours||0),0);
+function title(v,r){
+  if(v==='week')return MON[r[0].getMonth()]+' '+r[0].getDate()+' – '+(r[1].getMonth()!==r[0].getMonth()?MON[r[1].getMonth()]+' ':'')+r[1].getDate();
+  if(v==='month')return MON[r[0].getMonth()]+' '+r[0].getFullYear();
+  return String(r[0].getFullYear());
+}
+
+function setTip(k,rec){tips[k]={amount:rec.amount,hours:rec.hours||0,note:rec.note||'',u:Date.now()};saveAll();Sync.queue()}
+function delTip(k){tips[k]={amount:0,hours:0,note:'',del:true,u:Date.now()};saveAll();Sync.queue()}
+
+/* ---------- render ---------- */
+function render(){
+  const today=new Date();
+  const wk=inRange(range('week',today)),mo=inRange(range('month',today)),yr=inRange(range('year',today));
+  $('wk').textContent=money(sum(wk));
+  $('wklabel').textContent='This week · '+wk.length+(wk.length===1?' shift':' shifts');
+  $('mo').textContent=money(sum(mo));$('molabel').textContent=MON[today.getMonth()];
+  $('yr').textContent=money(sum(yr));$('yrlabel').textContent=String(today.getFullYear());
+
+  const r=range(view,anchor),keys=inRange(r),tot=sum(keys),wh=keys.filter(k=>+tips[k].hours>0),h=hrs(wh);
+  $('ptitle').textContent=title(view,r);
+  $('pt').textContent=money(tot);$('pd').textContent=keys.length;
+  $('pa').textContent=keys.length?money(tot/keys.length):'$0';
+  $('phw').hidden=!h;if(h)$('ph').textContent=money(sum(wh)/h);
+  $('xpname').textContent=view;
+
+  const b=[];
+  if(view==='year'){for(let i=0;i<12;i++)b.push({l:MON[i],v:sum(keys.filter(k=>+k.slice(5,7)===i+1))})}
+  else{for(let d=new Date(r[0]);d<=r[1];d.setDate(d.getDate()+1)){const k=ymd(d);const t=tips[k];b.push({l:view==='week'?DAY[d.getDay()]:String(d.getDate()),v:t&&!t.del?+t.amount||0:0})}}
+  const max=Math.max(1,...b.map(x=>x.v)),best=Math.max(...b.map(x=>x.v));
+  $('chart').className='chart'+(b.length>12?' many':'');
+  $('chart').innerHTML=b.map(x=>`<div class="col${x.v&&x.v===best?' hi':''}" title="${esc(x.l)}: ${esc(money(x.v))}">${x.v?`<em>${esc(money(Math.round(x.v)))}</em>`:''}<i style="height:${(x.v/max*100).toFixed(1)}%"></i></div>`).join('');
+  $('xl').innerHTML=b.map(x=>`<span>${esc(x.l)}</span>`).join('');
+
+  $('list').innerHTML=keys.length?keys.slice().reverse().map(k=>{const t=tips[k];const sub=[t.hours?t.hours+' hrs':'',t.note||''].filter(Boolean).join(' · ');
+    return `<li><button type="button" data-k="${esc(k)}"><span>${esc(nice(k))}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="amt2">${esc(money(+t.amount||0))}</span></button></li>`}).join('')
+    :`<li class="empty">No tips logged for this ${view} yet.</li>`;
+  $('listHint').hidden=!keys.length;
+
+  renderBackup();renderNudge();
+}
+
+function renderBackup(){
+  const n=live().length,days=lastBackup?Math.floor((Date.now()-lastBackup)/864e5):null;
+  if(Sync.user){$('bkinfo').textContent='Your account keeps a copy automatically. A backup file is optional.';$('bkinfo').className='';return}
+  if(!n){$('bkinfo').textContent='A backup file is how you get your tips back if this phone\'s data is cleared.';$('bkinfo').className='';return}
+  $('bkinfo').textContent=lastBackup?'Last backup: '+new Date(lastBackup).toLocaleDateString()+(days>=14?' — time for a new one.':'.'):'No backup yet. Tap "Back up my tips" and save the file somewhere safe.';
+  $('bkinfo').className=!lastBackup||days>=14?'warn':'';
+}
+function renderNudge(){
+  const n=live().length;let text='';
+  if(n&&!Sync.user){
+    if(Sync.ready)text='Keep your tips safe — sign in to save them to your account.';
+    else if(!lastBackup||Date.now()-lastBackup>14*864e5)text='Your tips are only on this phone. Make a backup so you can\'t lose them.';
+  }
+  $('nudge').hidden=!text;$('nudgeText').textContent=text;
+}
+
+/* ---------- entry form ---------- */
+function showExtra(on){$('extra').hidden=!on;$('moreBtn').hidden=on;$('moreBtn').setAttribute('aria-expanded',on)}
+function setForm(k){
+  editing=k;const t=k?tips[k]:null;
+  $('d').value=k||ymd(new Date());
+  $('a').value=t?t.amount:'';$('h').value=t&&t.hours?t.hours:'';$('nt').value=t?t.note||'':'';
+  showExtra(!!(t&&(t.hours||t.note)));
+  $('ftitle').textContent=k?nice(k):'Tonight';
+  $('alabel').textContent=k?'Tips':'What\'d you walk with?';
+  $('save').textContent=k?'Save changes':'Save';
+  $('editbar').hidden=!k;
+}
+function syncTitle(){if(!editing){const k=$('d').value;$('ftitle').textContent=k===ymd(new Date())?'Tonight':(DATE_RE.test(k)?nice(k):'Tonight')}}
+$('d').addEventListener('change',syncTitle);
+$('moreBtn').addEventListener('click',()=>{showExtra(true);$('h').focus()});
+function flash(text,err){$('msg').textContent=text;$('msg').className='msg'+(err?' err':'')}
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const date=$('d').value,amount=Math.round(parseFloat($('a').value)*100)/100;
+  if(!DATE_RE.test(date)){flash('Pick a date.',1);return}
+  if(!(amount>=0)){flash('Type how much you made.',1);$('a').focus();return}
+  const existed=!editing&&tips[date]&&!tips[date].del;
+  if(editing&&editing!==date)delTip(editing);
+  setTip(date,{amount,hours:parseFloat($('h').value)||0,note:$('nt').value.trim()});
+  if(!get('ab-tips',null)){flash('Couldn\'t save on this device. Turn off private browsing.',1);return}
+  flash((existed?'Updated ':'Saved ')+money(amount)+' for '+nice(date)+'.');
+  anchor=parse(date);setForm(null);render();
+});
+$('cancelEdit').addEventListener('click',()=>{setForm(null);flash('')});
+$('delBtn').addEventListener('click',()=>{
+  const k=editing,old={...tips[k]};delTip(k);setForm(null);render();flash('');
+  toast('Deleted '+nice(k)+'.',()=>{setTip(k,old);render()});
+});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b)return;
+  setForm(b.dataset.k);flash('');$('f').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+function toast(text,undoFn){
+  clearTimeout(toastTimer);undo=undoFn;$('toastText').textContent=text;$('toast').hidden=false;
+  toastTimer=setTimeout(()=>{$('toast').hidden=true;undo=null},6000);
+}
+$('toastBtn').addEventListener('click',()=>{if(undo)undo();undo=null;$('toast').hidden=true});
+
+/* ---------- history ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  view=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+function step(dir){const y=anchor.getFullYear(),m=anchor.getMonth();
+  anchor=view==='week'?new Date(y,m,anchor.getDate()+7*dir):view==='month'?new Date(y,m+dir,1):new Date(y+dir,0,1);render()}
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+$('ws').addEventListener('change',()=>{weekStart=+$('ws').value;put('ab-ws',weekStart);render()});
+
+/* ---------- files ---------- */
+function download(name,text,type){
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function csv(keys,label){
+  const L=['Date,Day,Tips,Hours,Per hour,Note'];
+  keys.forEach(k=>{const t=tips[k],d=parse(k);
+    L.push([k,DAY[d.getDay()],(+t.amount).toFixed(2),t.hours||'',t.hours?(t.amount/t.hours).toFixed(2):'','"'+String(t.note||'').replace(/"/g,'""')+'"'].join(','))});
+  L.push('');L.push(['Total','',sum(keys).toFixed(2),hrs(keys)||'','','"'+keys.length+' shifts – '+label+'"'].join(','));
+  return L.join('\r\n');
+}
+$('xp').addEventListener('click',()=>{const r=range(view,anchor),k=inRange(r);
+  if(!k.length){toast('No tips in this '+view+' yet.');return}
+  download('apronbook-'+view+'-'+ymd(r[0])+'.csv',csv(k,title(view,r)),'text/csv')});
+$('xa').addEventListener('click',()=>{const k=live().sort();
+  if(!k.length){toast('No tips yet.');return}
+  download('apronbook-all-'+ymd(new Date())+'.csv',csv(k,'all time'),'text/csv')});
+$('bk').addEventListener('click',()=>{
+  const out={};live().forEach(k=>{const t=tips[k];out[k]={amount:t.amount,hours:t.hours,note:t.note}});
+  download('apronbook-backup-'+ymd(new Date())+'.json',JSON.stringify({app:'apronbook',version:1,exported:new Date().toISOString(),weekStart,tips:out},null,1),'application/json');
+  lastBackup=Date.now();put('ab-backup',lastBackup);render();
+});
+$('rs').addEventListener('click',()=>{
+  if(pendingRestore){const n=pendingRestore.count;for(const[k,v]of Object.entries(pendingRestore.tips))setTip(k,v);
+    pendingRestore=null;$('rs').textContent='Restore a backup';render();toast('Restored '+n+' days.');return}
+  $('rsf').value='';$('rsf').click();
+});
+$('rsf').addEventListener('change',()=>{
+  const f=$('rsf').files[0];if(!f)return;
+  f.text().then(t=>{
+    const j=JSON.parse(t),src=j&&j.tips;if(!src||typeof src!=='object')throw 0;
+    const clean={};
+    for(const[k,v]of Object.entries(src)){if(DATE_RE.test(k)&&v&&!v.del&&isFinite(+v.amount))clean[k]={amount:+v.amount,hours:+v.hours||0,note:String(v.note||'').slice(0,120)}}
+    const count=Object.keys(clean).length;if(!count)throw 0;
+    pendingRestore={tips:clean,count};$('rs').textContent='Tap to restore '+count+' days';
+    setTimeout(()=>{if(pendingRestore&&pendingRestore.tips===clean){pendingRestore=null;$('rs').textContent='Restore a backup'}},15000);
+  }).catch(()=>toast('That file isn\'t an Apronbook backup.'));
+});
+$('nudgeBtn').addEventListener('click',()=>{$('more').open=true;(Sync.ready?$('acct'):$('bk')).scrollIntoView({behavior:'smooth',block:'center'});if(Sync.ready)setTimeout(()=>$('email').focus(),400)});
+
+/* ---------- optional account sync (Supabase) ---------- */
+const Sync={ready:false,user:null,sb:null,busy:false,timer:null,last:get('ab-lastsync',null),
+  queue(){clearTimeout(this.timer);this.timer=setTimeout(()=>this.run(),800)},
+  async run(){
+    if(!this.sb||!this.user||this.busy||!navigator.onLine)return;
+    this.busy=true;
+    try{
+      const {data,error}=await this.sb.from('tips').select('day,amount,hours,note,deleted,updated_at');
+      if(error)throw error;
+      const remote={};
+      for(const r of data||[]){
+        if(!DATE_RE.test(r.day))continue;
+        const ru=Date.parse(r.updated_at)||0;remote[r.day]=ru;
+        const l=tips[r.day];
+        if(!l||(l.u||0)<ru)tips[r.day]={amount:+r.amount||0,hours:+r.hours||0,note:r.note||'',u:ru,...(r.deleted?{del:true}:{})};
+      }
+      const now=Date.now(),rows=[];
+      for(const[k,t]of Object.entries(tips)){
+        if(!t.u)t.u=now;
+        if(!(k in remote)||t.u>remote[k])rows.push({user_id:this.user.id,day:k,amount:+t.amount||0,hours:+t.hours||0,note:t.note||'',deleted:!!t.del,updated_at:new Date(t.u).toISOString()});
+      }
+      if(rows.length){const {error:e2}=await this.sb.from('tips').upsert(rows,{onConflict:'user_id,day'});if(e2)throw e2}
+      saveAll();this.last=Date.now();put('ab-lastsync',this.last);acctMsg('');
+    }catch(err){acctMsg('Couldn\'t sync just now. Your tips are safe on this phone and will sync later.',1)}
+    this.busy=false;render();renderAcct();
+  }
+};
+function acctMsg(t,warn){$('acctMsg').textContent=t;$('acctMsg').className=warn?'warn':''}
+function renderAcct(){
+  $('acct').hidden=!Sync.ready;
+  $('acctOut').hidden=!!Sync.user;$('acctIn').hidden=!Sync.user;
+  if(Sync.user){
+    $('acctInfo').textContent='Signed in as '+(Sync.user.email||'you')+'. '+(Sync.last?'Last synced '+new Date(Sync.last).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':'Syncing…');
+    $('acctInfo').className='ok';
+    $('where').textContent='Your tips are saved on this device and in your account.';
+  }else $('where').textContent='Your tips are saved on this device.';
+}
+async function initSync(){
+  const c=window.APRONBOOK_CONFIG||{};
+  if(!c.supabaseUrl||!c.supabaseKey||!window.supabase)return;
+  try{
+    Sync.sb=window.supabase.createClient(c.supabaseUrl,c.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
+    Sync.ready=true;
+    const {data}=await Sync.sb.auth.getSession();Sync.user=data&&data.session?data.session.user:null;
+    Sync.sb.auth.onAuthStateChange((ev,s)=>{const was=Sync.user;Sync.user=s?s.user:null;renderAcct();render();if(Sync.user&&!was)Sync.run()});
+    renderAcct();render();if(Sync.user)Sync.run();
+  }catch(e){Sync.ready=false}
+}
+$('emailF').addEventListener('submit',async e=>{
+  e.preventDefault();const email=$('email').value.trim();if(!email)return;
+  $('emailBtn').disabled=true;acctMsg('Sending…');
+  const {error}=await Sync.sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  $('emailBtn').disabled=false;
+  if(error){acctMsg(/rate|seconds/i.test(error.message)?'Too many tries. Wait a minute and try again.':'Couldn\'t send the code. Check the email and try again.',1);return}
+  $('codeF').hidden=false;$('code').focus();acctMsg('Check your email for a code from Apronbook, then type it here.');
+});
+$('codeF').addEventListener('submit',async e=>{
+  e.preventDefault();const token=$('code').value.replace(/\s/g,'');
+  $('codeBtn').disabled=true;
+  const {error}=await Sync.sb.auth.verifyOtp({email:$('email').value.trim(),token,type:'email'});
+  $('codeBtn').disabled=false;
+  if(error){acctMsg('That code didn\'t work. Check it, or send a new one.',1);return}
+  $('codeF').hidden=true;$('code').value='';acctMsg('Signed in. Your tips from this phone are being saved to your account.');
+});
+$('syncNow').addEventListener('click',()=>Sync.run());
+$('signOut').addEventListener('click',async()=>{await Sync.sb.auth.signOut();acctMsg('Signed out. Tips on this phone stay here.')});
+window.addEventListener('online',()=>Sync.queue());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){Sync.queue();render()}});
+
+/* ---------- home screen hint ---------- */
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone&&!get('ab-hideinstall',false))$('install').hidden=false;
+$('installX').addEventListener('click',()=>{$('install').hidden=true;put('ab-hideinstall',true)});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
+setForm(null);render();renderAcct();
+window.addEventListener('load',initSync);
+}
+</script>
+</body>
+</html>
