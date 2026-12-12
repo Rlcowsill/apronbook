@@ -139,7 +139,9 @@ details.hmore summary::-webkit-details-marker{display:none}
 
 .wrap{position:relative}
 .acc{position:absolute;top:clamp(16px,3vw,32px);right:16px;display:flex;align-items:center;gap:8px}
-.acc .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--thread);color:var(--thread);font-size:14px;font-weight:700;background:transparent}
+.acc .chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border-radius:999px;border:1.5px solid var(--thread);color:var(--thread);font-size:13px;font-weight:700;background:transparent;white-space:nowrap}
+.sheet .swap{display:block;margin:6px auto 0;min-height:44px;color:var(--thread);font-weight:600}
+.menu .hi{font-family:Fredoka,sans-serif;font-size:18px;color:var(--cream);margin-bottom:4px}
 .acc .synced{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--leaf)}
 .acc .av{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:0;background:var(--thread);color:var(--denim);font:700 17px Fredoka,'Work Sans',sans-serif}
 .menu{position:absolute;top:calc(clamp(16px,3vw,32px) + 52px);right:16px;z-index:6;width:min(300px,calc(100% - 32px));background:var(--pocket);border:1.5px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
@@ -181,12 +183,12 @@ details.hmore summary::-webkit-details-marker{display:none}
   <div class="brand"><div><svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><rect x="0" y="0" width="100" height="100" rx="24" fill="#f0c27a"/><rect x="25" y="16" width="15" height="62" rx="7.5" fill="#22314a"/><circle cx="54" cy="58" r="23" fill="#22314a"/><circle cx="54" cy="58" r="16" fill="none" stroke="#f0c27a" stroke-width="2" stroke-dasharray="3.5 2.5"/><text x="54" y="68" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="28" fill="#f0c27a">$</text></svg><b>apron<span class="bk">book</span></b></div><span>What'd you walk with?</span></div>
 
   <div class="acc" id="acc" hidden>
-    <button type="button" class="chip" id="backupChip" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19z"/></svg>Back up</button>
+    <button type="button" class="chip" id="backupChip" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Create account</button>
     <span class="synced" id="syncedTag" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Synced</span>
     <button type="button" class="av" id="avatar" hidden aria-haspopup="true" aria-expanded="false" aria-label="Account">R</button>
   </div>
   <div class="menu" id="menu" hidden>
-    <p>Backed up as</p><p><b id="menuEmail"></b></p>
+    <p class="hi" id="menuHi" hidden></p><p>Backed up as</p><p><b id="menuEmail"></b></p>
     <p id="menuSync"></p>
     <div class="btns"><button type="button" class="ghost" id="menuSyncNow">Sync now</button><button type="button" class="ghost" id="menuOut">Sign out</button></div>
   </div>
@@ -348,16 +350,17 @@ details.hmore summary::-webkit-details-marker{display:none}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
     <div class="grab"></div>
     <div id="st1">
-      <h2 id="shT"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19z"/></svg>Keep your tips safe</h2>
-      <p>Back up to an account to see your tips on any phone and never lose them. It's optional — Apronbook works the same without it.</p>
-      <p class="keep">Your tips on this phone come with you.</p>
-      <form id="emailF"><label for="email">Email</label><input type="email" id="email" placeholder="you@email.com" autocomplete="email" required><button type="submit" class="go2" id="emailBtn">Email me a code</button></form>
-      <p class="small">No password. We'll email you a sign-in code.</p>
+      <h2 id="shT"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19z"/></svg><span id="shTxt">Create your free account</span></h2>
+      <p id="shLead">Keep your tips safe and see them on any phone. Optional — Apronbook works the same without it.</p>
+      <p class="keep" id="shKeep">Your tips on this phone come with you.</p>
+      <form id="emailF"><div id="nameRow"><label for="fname">First name <span style="font-weight:400">(optional)</span></label><input id="fname" placeholder="What should we call you?" autocomplete="given-name" maxlength="40"></div><label for="email">Email</label><input type="email" id="email" placeholder="you@email.com" autocomplete="email" required><button type="submit" class="go2" id="emailBtn">Email me a code</button></form>
+      <p class="small">No password. We'll email you a code.</p>
+      <button type="button" class="link swap" id="swapMode">Already have an account? Sign in</button>
     </div>
     <div id="st2" hidden>
       <h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19z"/></svg>Check your email</h2>
       <p>We sent a code to <b id="sentTo" style="color:var(--cream)"></b>. Type it here, or tap the link in that email.</p>
-      <form id="codeF"><label for="code">Code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" required><button type="submit" class="go2" id="codeBtn">Back up my tips</button></form>
+      <form id="codeF"><label for="code">Code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" required><button type="submit" class="go2" id="codeBtn">Create my account</button></form>
       <div class="row2"><button type="button" class="link" id="wrongEmail">Wrong email?</button><button type="button" class="link" id="resend">Send a new code</button></div>
     </div>
     <p id="acctMsg" class="small"></p>
@@ -715,21 +718,30 @@ function renderAcct(){
   $('backupChip').hidden=!!u;$('syncedTag').hidden=!u;$('avatar').hidden=!u;
   if(!Sync.ready)return;
   if(u){
-    $('avatar').textContent=((u.email||'?')[0]||'?').toUpperCase();
+    const nm=userName(u);$('avatar').textContent=((nm||u.email||'?')[0]||'?').toUpperCase();$('menuHi').hidden=!nm;$('menuHi').textContent=nm?'Hi, '+nm:'';
     $('menuEmail').textContent=u.email||'';
     $('menuSync').textContent=Sync.last?'Last synced '+new Date(Sync.last).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Syncing…';
     $('safe').className='safe in';$('safe').innerHTML=CHECK+'<span>Backed up to your account · works on any phone</span>';
     $('where').textContent='Your tips are saved on this device and backed up to your account.';
   }else{
     $('safe').className='safe';$('safe').innerHTML=LOCK+'<span>Saved on this phone only ·</span><button type="button" id="safeBtn">Back up</button>';
-    $('safeBtn').addEventListener('click',openSheet);
+    $('safeBtn').addEventListener('click',()=>openSheet('create'));
     $('where').textContent='Your tips are saved on this device.';
   }
 }
 let lastFocus=null;
-function openSheet(){lastFocus=document.activeElement;$('sheet').hidden=false;$('st1').hidden=false;$('st2').hidden=true;acctMsg('');setTimeout(()=>$('email').focus(),50)}
+let sheetMode='create';
+function setSheetMode(m){sheetMode=m;const c=m==='create';
+  $('shTxt').textContent=c?'Create your free account':'Welcome back';
+  $('shLead').textContent=c?'Keep your tips safe and see them on any phone. Optional — Apronbook works the same without it.':'Sign in with the email you used before. Your tips from your account will show up here.';
+  $('shKeep').textContent=c?'Your tips on this phone come with you.':'Tips already on this phone are kept and merged in.';
+  $('nameRow').hidden=!c;$('swapMode').textContent=c?'Already have an account? Sign in':'New here? Create a free account';
+  $('codeBtn').textContent=c?'Create my account':'Sign in';acctMsg('')}
+function openSheet(m){lastFocus=document.activeElement;setSheetMode(m==='signin'?'signin':'create');$('sheet').hidden=false;$('st1').hidden=false;$('st2').hidden=true;acctMsg('');setTimeout(()=>$(sheetMode==='create'?'fname':'email').focus(),50)}
+$('swapMode').addEventListener('click',()=>{setSheetMode(sheetMode==='create'?'signin':'create');$(sheetMode==='create'?'fname':'email').focus()});
+function userName(u){return u&&u.user_metadata&&u.user_metadata.name?String(u.user_metadata.name):''}
 function closeSheet(){$('sheet').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
-$('backupChip').addEventListener('click',openSheet);
+$('backupChip').addEventListener('click',()=>openSheet('create'));
 $('scrim').addEventListener('click',closeSheet);$('sheetClose').addEventListener('click',closeSheet);
 $('sheet').addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('avatar').addEventListener('click',e=>{e.stopPropagation();const open=$('menu').hidden;$('menu').hidden=!open;$('avatar').setAttribute('aria-expanded',open)});
@@ -742,14 +754,16 @@ async function initSync(){
     Sync.ready=true;
     const {data}=await Sync.sb.auth.getSession();Sync.user=data&&data.session?data.session.user:null;
     Sync.sb.auth.onAuthStateChange((ev,ses)=>{const was=Sync.user;Sync.user=ses?ses.user:null;renderAcct();render();
-      if(Sync.user&&!was){closeSheet();toast('Backed up. Your tips are now in your account.');Sync.run()}});
+      if(Sync.user&&!was){const nm=sheetMode==='create'?$('fname').value.trim():'';if(nm&&!userName(Sync.user))Sync.sb.auth.updateUser({data:{name:nm}}).then(r=>{if(r&&r.data&&r.data.user){Sync.user=r.data.user;renderAcct()}});
+        closeSheet();toast(sheetMode==='create'?'Account created. Your tips are backed up.':'Welcome back. Your tips are synced.');Sync.run()}});
     renderAcct();render();if(Sync.user)Sync.run();
   }catch(e){Sync.ready=false;renderAcct()}
 }
 async function sendCode(){
   const email=$('email').value.trim();if(!email)return;
   $('emailBtn').disabled=true;$('resend').disabled=true;acctMsg('Sending…');
-  const {error}=await Sync.sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/'}});
+  const name=sheetMode==='create'?$('fname').value.trim():'';const opts={shouldCreateUser:true,emailRedirectTo:location.origin+'/'};if(name)opts.data={name};
+  const {error}=await Sync.sb.auth.signInWithOtp({email,options:opts});
   $('emailBtn').disabled=false;$('resend').disabled=false;
   if(error){const m=String(error.message||'');
     acctMsg(/not authorized/i.test(m)?'Accounts are opening soon. Your tips are safe on this phone in the meantime.':/rate|seconds|security purposes/i.test(m)?'Too many tries. Wait a minute and try again.':'Couldn\'t send the code. Check the email and try again.',1);return false}
