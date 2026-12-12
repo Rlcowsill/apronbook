@@ -1,5 +1,5 @@
 // Apronbook offline support: keep the app cached so it opens without signal.
-const CACHE = 'apronbook-v5';
+const CACHE = 'apronbook-v6';
 const SHELL = ['/', '/index.html', '/config.js', '/privacy/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
