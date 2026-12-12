@@ -32,32 +32,34 @@ h2{font-size:22px;margin:0;font-weight:700}
 .brand span{font:600 14px Archivo,sans-serif;color:var(--red)}
 .card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:20px}
 .sec{margin-top:18px}
-.ticket{background-image:repeating-linear-gradient(var(--paper) 0 47px,var(--rule) 47px 48px);background-position:0 30px}
-.when{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.when h2{font-size:24px}
-.when input{width:auto;min-width:150px}
+.when h2{font-size:24px;margin-bottom:12px}
+.days{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.days button{flex:1 1 0;min-height:44px;padding:8px 10px;border-color:var(--rule);font-size:15px}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#d{margin:-6px 0 16px}
 label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;width:100%;min-height:48px}
 input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:1px;border-color:transparent}
 .amtbox{position:relative}
 .amtbox span{position:absolute;left:16px;top:50%;transform:translateY(-50%);font:800 40px Archivo,sans-serif;color:var(--mute)}
 .amt{font:800 56px/1 Archivo,sans-serif;padding:14px 14px 14px 48px;min-height:88px}
-.amt::placeholder{color:var(--rule)}
+.amt::placeholder{color:var(--mute);opacity:.35}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-top:14px}
 button{font:600 16px Inter,sans-serif;min-height:48px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+button.go:disabled{opacity:.35;cursor:default}
 button.go{background:var(--red);border-color:var(--red);color:#fff;width:100%;margin-top:16px;font-size:19px;min-height:56px}
 .link{border:0;padding:8px 0;min-height:44px;color:var(--red);background:none}
 .ghost{border-color:var(--rule)}
 .msg{min-height:24px;font-size:15px;margin-top:10px;text-align:center;color:var(--green);font-weight:600}
 .msg.err{color:var(--red)}
 .editbar{display:flex;gap:10px;margin-top:10px}.editbar button{flex:1}
-.totals{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
-.tot{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px}
-.tot b{display:block;font:800 26px/1.1 Archivo,sans-serif;white-space:nowrap}
-.tot.main{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.tot.main b{font-size:clamp(30px,8vw,40px)}
-.tot span{font-size:14px;opacity:.75}
-.nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--redsoft);border-radius:14px;padding:12px 16px;margin-top:18px}
+.totals{background:var(--ink);color:var(--paper);border-radius:16px;padding:20px}
+.totals .lbl{font-size:15px;opacity:.75}
+.totals .big{display:block;font:800 clamp(40px,11vw,56px)/1.05 Archivo,sans-serif;margin:2px 0 14px;font-variant-numeric:tabular-nums}
+.totals .sub{display:flex;gap:24px;border-top:1px solid color-mix(in srgb,var(--paper) 22%,transparent);padding-top:12px}
+.totals .sub b{display:block;font:700 20px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.totals .sub span{font-size:14px;opacity:.75}
+.nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:12px 16px;margin-top:18px}
 .nudge p{margin:0;font-size:15px}.nudge button{flex:none}
 .bar-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .tabs{display:flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
@@ -97,7 +99,7 @@ details.more[open] summary::after{content:"–"}
 footer{margin-top:24px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 footer a{color:inherit}
 @media(prefers-reduced-motion:reduce){.col i{transition:none}}
-@media(max-width:560px){.totals{grid-template-columns:1fr 1fr}.tot.main{grid-column:1/-1}.xl span:nth-child(even){visibility:hidden}.nav h2{min-width:0;font-size:17px}.when h2{font-size:21px}}
+@media(max-width:560px){.xl span:nth-child(even){visibility:hidden}.nav h2{min-width:0;font-size:17px}}
 </style>
 </head>
 <body>
@@ -109,12 +111,15 @@ footer a{color:inherit}
     <button type="button" class="ghost" id="installX" aria-label="Hide this tip" style="min-height:40px;padding:6px 12px">✕</button>
   </div>
 
-  <form class="card ticket" id="f" autocomplete="off">
-    <div class="when">
-      <h2 id="ftitle">Tonight</h2>
-      <input type="date" id="d" aria-label="Date" required>
+  <form class="card" id="f" autocomplete="off">
+    <div class="when"><h2 id="ftitle">Log your tips</h2></div>
+    <div class="days" role="group" aria-label="Which shift" id="days">
+      <button type="button" data-day="today" aria-pressed="true">Tonight</button>
+      <button type="button" data-day="yday" aria-pressed="false">Last night</button>
+      <button type="button" data-day="other" aria-pressed="false">Other day</button>
     </div>
-    <label for="a" id="alabel">What'd you walk with?</label>
+    <input type="date" id="d" aria-label="Date" required hidden>
+    <label for="a" id="alabel">Tips</label>
     <div class="amtbox"><span>$</span><input class="amt" type="number" id="a" inputmode="decimal" step="0.01" min="0" placeholder="0" required></div>
     <button type="button" class="link" id="moreBtn" aria-expanded="false" aria-controls="extra">+ Add hours or a note</button>
     <div id="extra" hidden>
@@ -132,14 +137,17 @@ footer a{color:inherit}
   </form>
 
   <div class="totals sec">
-    <div class="tot main"><b class="num" id="wk">$0</b><span id="wklabel">This week</span></div>
-    <div class="tot"><b class="num" id="mo">$0</b><span id="molabel">This month</span></div>
-    <div class="tot"><b class="num" id="yr">$0</b><span id="yrlabel">This year</span></div>
+    <span class="lbl" id="wklabel">This week</span>
+    <b class="big" id="wk">$0</b>
+    <div class="sub">
+      <div><b id="mo">$0</b><span id="molabel">This month</span></div>
+      <div><b id="yr">$0</b><span id="yrlabel">This year</span></div>
+    </div>
   </div>
 
   <div class="nudge" id="nudge" hidden>
     <p id="nudgeText"></p>
-    <button type="button" class="ghost" id="nudgeBtn" style="min-height:40px">Fix it</button>
+    <button type="button" class="ghost" id="nudgeBtn" style="min-height:40px"></button>
   </div>
 
   <section class="card sec">
@@ -155,11 +163,14 @@ footer a{color:inherit}
         <button type="button" id="next" aria-label="Next">›</button>
       </div>
     </div>
+    <p class="empty" id="pempty" hidden></p>
+    <div id="pbody">
     <div class="psum"><span><b id="pt">$0</b> total</span><span><b id="pd">0</b> shifts</span><span><b id="pa">$0</b> per shift</span><span id="phw" hidden><b id="ph">$0</b> per hour</span></div>
     <div class="chart" id="chart"></div>
     <div class="xl" id="xl"></div>
     <ul class="list" id="list"></ul>
-    <p class="empty" id="listHint" hidden>Tap a day to change or delete it.</p>
+    <p class="empty" id="listHint">Tap a day to change or delete it.</p>
+    </div>
   </section>
 
   <details class="card sec more" id="more">
@@ -217,6 +228,9 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DATE_RE=/^\d{4}-\d\d-\d\d$/;
 const nice=k=>{const d=parse(k);return DAY[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate()};
+/* A shift that ends after midnight still belongs to the day it started: before 5 a.m., "today" means yesterday. */
+const shiftDay=(off=0)=>{const n=new Date();if(n.getHours()<5)n.setDate(n.getDate()-1);n.setDate(n.getDate()-off);return ymd(n)};
+const rel=k=>k===shiftDay()?'Tonight':k===shiftDay(1)?'Last night':nice(k);
 
 /* ---------- storage (this device first) ---------- */
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
@@ -252,9 +266,9 @@ function render(){
   const today=new Date();
   const wk=inRange(range('week',today)),mo=inRange(range('month',today)),yr=inRange(range('year',today));
   $('wk').textContent=money(sum(wk));
-  $('wklabel').textContent='This week · '+wk.length+(wk.length===1?' shift':' shifts');
-  $('mo').textContent=money(sum(mo));$('molabel').textContent=MON[today.getMonth()];
-  $('yr').textContent=money(sum(yr));$('yrlabel').textContent=String(today.getFullYear());
+  $('wklabel').textContent='This week'+(wk.length?' · '+wk.length+(wk.length===1?' shift':' shifts'):'');
+  $('mo').textContent=money(sum(mo));$('molabel').textContent='In '+['January','February','March','April','May','June','July','August','September','October','November','December'][today.getMonth()];
+  $('yr').textContent=money(sum(yr));$('yrlabel').textContent='In '+today.getFullYear();
 
   const r=range(view,anchor),keys=inRange(r),tot=sum(keys),wh=keys.filter(k=>+tips[k].hours>0),h=hrs(wh);
   $('ptitle').textContent=title(view,r);
@@ -271,10 +285,11 @@ function render(){
   $('chart').innerHTML=b.map(x=>`<div class="col${x.v&&x.v===best?' hi':''}" title="${esc(x.l)}: ${esc(money(x.v))}">${x.v?`<em>${esc(money(Math.round(x.v)))}</em>`:''}<i style="height:${(x.v/max*100).toFixed(1)}%"></i></div>`).join('');
   $('xl').innerHTML=b.map(x=>`<span>${esc(x.l)}</span>`).join('');
 
+  $('pbody').hidden=!keys.length;$('pempty').hidden=!!keys.length;
+  $('pempty').textContent=live().length?'Nothing logged this '+view+'.':'Your tips will show up here after you save your first shift.';
   $('list').innerHTML=keys.length?keys.slice().reverse().map(k=>{const t=tips[k];const sub=[t.hours?t.hours+' hrs':'',t.note||''].filter(Boolean).join(' · ');
-    return `<li><button type="button" data-k="${esc(k)}"><span>${esc(nice(k))}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="amt2">${esc(money(+t.amount||0))}</span></button></li>`}).join('')
+    return `<li><button type="button" data-k="${esc(k)}"><span>${esc(rel(k))}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="amt2">${esc(money(+t.amount||0))}</span></button></li>`}).join('')
     :`<li class="empty">No tips logged for this ${view} yet.</li>`;
-  $('listHint').hidden=!keys.length;
 
   renderBackup();renderNudge();
 }
@@ -289,26 +304,35 @@ function renderBackup(){
 function renderNudge(){
   const n=live().length;let text='';
   if(n&&!Sync.user){
-    if(Sync.ready)text='Keep your tips safe — sign in to save them to your account.';
-    else if(!lastBackup||Date.now()-lastBackup>14*864e5)text='Your tips are only on this phone. Make a backup so you can\'t lose them.';
+    if(Sync.ready){text='Sign in to keep your tips safe if you lose this phone.';$('nudgeBtn').textContent='Sign in'}
+    else if(!lastBackup||Date.now()-lastBackup>14*864e5){text='Your tips live on this phone. Save a backup copy now and then.';$('nudgeBtn').textContent='Back up'}
   }
   $('nudge').hidden=!text;$('nudgeText').textContent=text;
 }
 
 /* ---------- entry form ---------- */
 function showExtra(on){$('extra').hidden=!on;$('moreBtn').hidden=on;$('moreBtn').setAttribute('aria-expanded',on)}
+function pickDay(which,val){
+  document.querySelectorAll('#days button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===which));
+  $('d').hidden=which!=='other';
+  if(which==='today')$('d').value=shiftDay();else if(which==='yday')$('d').value=shiftDay(1);else if(val)$('d').value=val;
+  syncTitle();
+}
+function dayFor(k){return k===shiftDay()?'today':k===shiftDay(1)?'yday':'other'}
+function canSave(){$('save').disabled=!($('a').value!==''&&+$('a').value>=0)}
 function setForm(k){
   editing=k;const t=k?tips[k]:null;
-  $('d').value=k||ymd(new Date());
+  $('days').hidden=!!k;pickDay(k?dayFor(k):'today',k);if(k){$('d').hidden=false;$('d').value=k}
   $('a').value=t?t.amount:'';$('h').value=t&&t.hours?t.hours:'';$('nt').value=t?t.note||'':'';
   showExtra(!!(t&&(t.hours||t.note)));
-  $('ftitle').textContent=k?nice(k):'Tonight';
-  $('alabel').textContent=k?'Tips':'What\'d you walk with?';
+  $('ftitle').textContent=k?'Editing '+nice(k):'Log your tips';
   $('save').textContent=k?'Save changes':'Save';
-  $('editbar').hidden=!k;
+  $('editbar').hidden=!k;canSave();
 }
-function syncTitle(){if(!editing){const k=$('d').value;$('ftitle').textContent=k===ymd(new Date())?'Tonight':(DATE_RE.test(k)?nice(k):'Tonight')}}
+function syncTitle(){}
 $('d').addEventListener('change',syncTitle);
+$('days').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b)return;pickDay(b.dataset.day);if(b.dataset.day==='other'){$('d').focus();try{$('d').showPicker()}catch(err){}}else $('a').focus()});
+$('a').addEventListener('input',canSave);
 $('moreBtn').addEventListener('click',()=>{showExtra(true);$('h').focus()});
 function flash(text,err){$('msg').textContent=text;$('msg').className='msg'+(err?' err':'')}
 
@@ -321,7 +345,7 @@ $('f').addEventListener('submit',e=>{
   if(editing&&editing!==date)delTip(editing);
   setTip(date,{amount,hours:parseFloat($('h').value)||0,note:$('nt').value.trim()});
   if(!get('ab-tips',null)){flash('Couldn\'t save on this device. Turn off private browsing.',1);return}
-  flash((existed?'Updated ':'Saved ')+money(amount)+' for '+nice(date)+'.');
+  const r=rel(date);flash((existed?'Updated ':'Saved ')+money(amount)+' for '+(r===nice(date)?r:r.toLowerCase())+'.');
   anchor=parse(date);setForm(null);render();
 });
 $('cancelEdit').addEventListener('click',()=>{setForm(null);flash('')});
@@ -335,7 +359,7 @@ $('list').addEventListener('click',e=>{
 });
 
 function toast(text,undoFn){
-  clearTimeout(toastTimer);undo=undoFn;$('toastText').textContent=text;$('toast').hidden=false;
+  clearTimeout(toastTimer);undo=undoFn;$('toastText').textContent=text;$('toastBtn').hidden=!undoFn;$('toast').hidden=false;$('toast').style.padding=undoFn?'':'14px 18px';
   toastTimer=setTimeout(()=>{$('toast').hidden=true;undo=null},6000);
 }
 $('toastBtn').addEventListener('click',()=>{if(undo)undo();undo=null;$('toast').hidden=true});
@@ -388,7 +412,9 @@ $('rsf').addEventListener('change',()=>{
     setTimeout(()=>{if(pendingRestore&&pendingRestore.tips===clean){pendingRestore=null;$('rs').textContent='Restore a backup'}},15000);
   }).catch(()=>toast('That file isn\'t an Apronbook backup.'));
 });
-$('nudgeBtn').addEventListener('click',()=>{$('more').open=true;(Sync.ready?$('acct'):$('bk')).scrollIntoView({behavior:'smooth',block:'center'});if(Sync.ready)setTimeout(()=>$('email').focus(),400)});
+$('nudgeBtn').addEventListener('click',()=>{
+  if(!Sync.ready){$('bk').click();toast('Backup saved. Keep the file somewhere safe, like iCloud Drive.');return}
+  $('more').open=true;$('acct').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('email').focus(),400)});
 
 /* ---------- optional account sync (Supabase) ---------- */
 const Sync={ready:false,user:null,sb:null,busy:false,timer:null,last:get('ab-lastsync',null),
