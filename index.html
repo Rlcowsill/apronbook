@@ -105,6 +105,37 @@ details.more[open] summary::after{content:"–"}
 .toast button{color:var(--denim);border-color:transparent;min-height:40px;padding:6px 14px;background:rgba(34,49,74,.1)}
 footer{margin-top:24px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 footer a{color:inherit}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pocket);border-radius:999px;padding:4px;margin-bottom:16px}
+.modes button{border:0;border-radius:999px;min-height:44px;color:var(--mute);font-weight:600}
+.modes button[aria-pressed=true]{background:var(--thread);color:var(--denim);font-weight:700}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.hgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hgrid input{min-height:46px;font-size:17px;font-variant-numeric:tabular-nums}
+.hgrid label{font-size:13px;margin-bottom:4px}
+.hsec{margin-top:18px}
+.hsec>h3{font:400 15px Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--thread);margin:0 0 10px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;cursor:pointer;color:var(--cream);font-weight:600}
+.toggle input{width:24px;height:24px;min-height:0;accent-color:var(--green)}
+.claim{margin-top:20px;border-radius:14px;padding:16px 18px;color:#173b27;background-color:var(--mint);background-image:repeating-linear-gradient(0deg,rgba(23,59,39,.06) 0 1px,transparent 1px 4px);border:3px double var(--green)}
+.claim .lbl{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.claim .fig{display:block;font-size:clamp(48px,14vw,64px);line-height:1.05;margin:2px 0 8px}
+.claim dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;border-top:1.5px solid rgba(23,59,39,.3);padding-top:10px}
+.claim dt{font-size:12px}.claim dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.claim small{display:block;margin-top:8px;font-size:13px}
+details.hmore{margin-top:16px}
+details.hmore summary{cursor:pointer;color:var(--thread);font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none}
+details.hmore summary::-webkit-details-marker{display:none}
+.pp{list-style:none;margin:0;padding:0}
+.pp li{border-bottom:1px dashed var(--line);padding:12px 2px}.pp li:last-child{border-bottom:0}
+.pp .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pp .top b{font:400 24px Anton,Impact,sans-serif;color:var(--leaf)}
+.pp .sub{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--mute)}
+.season{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 14px}
+.season div{background:var(--denim);border-radius:12px;padding:10px 12px}
+.season b{display:block;font:400 22px Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.season span{font-size:13px;color:var(--mute)}
+@media(max-width:380px){.hgrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.claim dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.col i,button.go{transition:none}}
 @media(max-width:560px){.xl span:nth-child(even){visibility:hidden}.nav h2{min-width:0;font-size:18px}.brand{flex-direction:column;align-items:flex-start;gap:4px}.brand span{padding-left:50px;margin-top:-6px}}
 </style>
@@ -117,6 +148,52 @@ footer a{color:inherit}
     <p><b>Add Apronbook to your home screen.</b> Tap Share, then <b>Add to Home Screen</b>. It opens like an app.</p>
     <button type="button" class="ghost" id="installX" aria-label="Hide this tip" style="min-height:40px;padding:6px 12px">✕</button>
   </div>
+
+  <div class="modes" role="group" aria-label="How to log">
+    <button type="button" data-mode="quick" aria-pressed="true">Quick</button>
+    <button type="button" data-mode="hoc" aria-pressed="false">HoC</button>
+  </div>
+
+  <form class="card" id="hf" autocomplete="off" hidden>
+    <div class="when"><h2 id="hftitle">HoC shift</h2></div>
+    <div class="days" role="group" aria-label="Which shift" id="hdays">
+      <button type="button" data-day="today" aria-pressed="true">Tonight</button>
+      <button type="button" data-day="yday" aria-pressed="false">Last night</button>
+      <button type="button" data-day="other" aria-pressed="false">Other day</button>
+    </div>
+    <input type="date" id="hd" aria-label="Date" hidden>
+
+    <div class="hsec"><h3>Tips</h3><div class="hgrid"><div><label for="h_cc">Card tips</label><input id="h_cc" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_cash">Cash tips</label><input id="h_cash" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div></div></div>
+    <div class="hsec"><h3>Sales</h3><div class="hgrid"><div><label for="h_sales">Total sales</label><input id="h_sales" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_cashsales">Cash sales</label><input id="h_cashsales" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div></div></div>
+    <div class="hsec"><h3>Bar</h3><div class="hgrid three"><div><label for="h_liq">Liquor</label><input id="h_liq" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_beer">Beer</label><input id="h_beer" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_btg">Wine BTG</label><input id="h_btg" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_na">Bar N/A</label><input id="h_na" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_thc">THC/CBD</label><input id="h_thc" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_bot">Bottles $</label><input id="h_bot" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_nbot"># bottles</label><input id="h_nbot" type="number" inputmode="numeric" step="1" min="0" placeholder="0"></div></div></div>
+    <div class="hsec"><h3>Crew</h3><div class="hgrid"><div><label for="h_srv">Servers</label><input id="h_srv" type="number" inputmode="numeric" step="1" min="0" placeholder="7"></div><div><label for="h_sa">SAs</label><input id="h_sa" type="number" inputmode="numeric" step="1" min="0" placeholder="3"></div></div>
+      <label class="toggle" style="margin-top:10px">Food runner tonight<input type="checkbox" id="h_fr"></label></div>
+
+    <details class="hmore" id="hmore"><summary>+ Grease, prix fixe, hours</summary>
+      <div class="hsec"><h3>Grease</h3><div class="hgrid"><div><label for="h_gbar">Bar</label><input id="h_gbar" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_gsa">SA</label><input id="h_gsa" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_gfr">Food runner</label><input id="h_gfr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_ghost">Host</label><input id="h_ghost" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div></div></div>
+      <div class="hsec"><label class="toggle">Prix fixe / semi-private<input type="checkbox" id="h_prix"></label>
+        <div class="hgrid" id="prixF" hidden style="margin-top:10px"><div><label for="h_pfull">Prix full tip</label><input id="h_pfull" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_psrv">Servers sharing</label><input id="h_psrv" type="number" inputmode="numeric" step="1" min="0" placeholder="2"></div><div><label for="h_pliq">Prix liquor</label><input id="h_pliq" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_pbeer">Prix beer</label><input id="h_pbeer" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_pwine">Prix wine BTG</label><input id="h_pwine" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_pbot">Prix bottles $</label><input id="h_pbot" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div><div><label for="h_pmin">Unmet liquor min</label><input id="h_pmin" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div></div></div>
+      <div class="hsec"><div class="hgrid"><div><label for="h_hrs">Hours</label><input id="h_hrs" type="number" inputmode="decimal" step="0.01" min="0" placeholder=""></div><div><label for="h_note">Note</label><input id="h_note" maxlength="120" placeholder="Optional"></div></div></div>
+    </details>
+
+    <div class="claim" aria-live="polite">
+      <span class="lbl">You claim</span>
+      <b class="fig" id="hc_claim">$0</b>
+      <dl>
+        <div><dt>Bar</dt><dd id="hc_bar">$0</dd></div>
+        <div><dt>SAs <span id="hc_rate"></span></dt><dd id="hc_sa">$0</dd></div>
+        <div><dt>Runner</dt><dd id="hc_fr">$0</dd></div>
+        <div><dt>Tipped out</dt><dd id="hc_pct">0%</dd></div>
+      </dl>
+      <small id="hc_note">Enter your checkout numbers. The math updates as you type.</small>
+    </div>
+    <button class="go" type="submit" id="hsave">Fold it in</button>
+    <div class="editbar" id="heditbar" hidden>
+      <button type="button" class="ghost" id="hcancel">Cancel</button>
+      <button type="button" class="ghost" id="hdel" style="color:#ffb3a7">Delete this day</button>
+    </div>
+    <div class="msg" id="hmsg" role="status"></div>
+  </form>
 
   <form class="card" id="f" autocomplete="off">
     <div class="when"><h2 id="ftitle">Log your tips</h2></div>
@@ -157,6 +234,13 @@ footer a{color:inherit}
     <button type="button" class="ghost" id="nudgeBtn" style="min-height:40px"></button>
   </div>
 
+
+  <section class="plain sec" id="hocPP" hidden>
+    <h2 id="ppTitle" style="font-size:22px;letter-spacing:.04em;text-transform:uppercase">HoC pay periods</h2>
+    <div class="season" id="season"></div>
+    <ul class="pp" id="pplist"></ul>
+    <div class="btns" style="margin-top:12px"><button type="button" class="ghost" id="ppx">Spreadsheet: all HoC shifts</button></div>
+  </section>
   <section class="plain sec">
     <div class="bar-head">
       <div class="tabs" role="group" aria-label="Period">
@@ -265,7 +349,7 @@ function title(v,r){
   return String(r[0].getFullYear());
 }
 
-function setTip(k,rec){tips[k]={amount:rec.amount,hours:rec.hours||0,note:rec.note||'',u:Date.now()};saveAll();Sync.queue()}
+function setTip(k,rec){tips[k]={amount:rec.amount,hours:rec.hours||0,note:rec.note||'',...(rec.hoc?{hoc:rec.hoc}:{}),u:Date.now()};saveAll();Sync.queue()}
 function delTip(k){tips[k]={amount:0,hours:0,note:'',del:true,u:Date.now()};saveAll();Sync.queue()}
 
 /* ---------- render ---------- */
@@ -299,6 +383,7 @@ function render(){
     :`<li class="empty">No tips logged for this ${view} yet.</li>`;
 
   renderBackup();renderNudge();
+  renderPP();
 }
 
 function renderBackup(){
@@ -362,7 +447,8 @@ $('delBtn').addEventListener('click',()=>{
 });
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('button[data-k]');if(!b)return;
-  setForm(b.dataset.k);flash('');$('f').scrollIntoView({behavior:'smooth',block:'start'});
+  const k=b.dataset.k;if(tips[k]&&tips[k].hoc){setMode('hoc');hocLoad(k);$('hf').scrollIntoView({behavior:'smooth',block:'start'});return}
+  setForm(k);flash('');$('f').scrollIntoView({behavior:'smooth',block:'start'});
 });
 
 function toast(text,undoFn){
@@ -379,6 +465,107 @@ function step(dir){const y=anchor.getFullYear(),m=anchor.getMonth();
 $('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
 $('ws').addEventListener('change',()=>{weekStart=+$('ws').value;put('ab-ws',weekStart);render()});
 
+
+/* ---------- HoC: House tip-out rules, same math as the HoC sheet ----------
+   Bar  = 10% of liquor + beer + bar N/A + THC/CBD + wine BTG, plus $1 a bottle, plus bar grease
+   SAs  = (tips - bar) x 20% (<=2 servers per SA), 15% (<=3.5), 10% (more), plus SA grease
+   Runner (if on) = (tips - bar - SAs) x 5%, plus runner grease
+   Claim = tips - tip-outs - host grease + prix fixe share */
+const HF=['cc','cash','sales','cashsales','liq','beer','btg','na','thc','bot','nbot','srv','sa','gbar','gsa','gfr','ghost','pfull','psrv','pliq','pbeer','pwine','pbot','pmin','hrs'];
+const r2=n=>Math.round(n*100)/100;
+function saRate(srv,sa){const q=srv/sa;return q<=2?.2:q<=3.5?.15:.1}
+function hocCalc(v){
+  const n=k=>+v[k]||0;
+  const tips=n('cc')+n('cash');
+  const bar=(n('liq')+n('beer')+n('na')+n('thc')+n('btg'))*.1+n('nbot')+n('gbar');
+  const ok=n('srv')>0&&n('sa')>0, rate=ok?saRate(n('srv'),n('sa')):0;
+  const sa=ok?(tips-bar)*rate+n('gsa'):0;
+  const fr=(v.fr?(tips-bar-sa)*.05:0)+n('gfr');
+  const to=bar+sa+fr;
+  let pshare=0;
+  if(v.prix){const pbar=(n('pliq')+n('pbeer')+n('pwine')+n('pbot')+n('pmin'))*.1,psa=ok?(n('pfull')-pbar)*rate:0,pfr=v.fr?(n('pfull')-pbar-psa)*.05:0;
+    pshare=n('psrv')>0?(n('pfull')-pbar-psa-pfr)/n('psrv'):0}
+  const claim=tips-to-n('ghost')+pshare;
+  return{tips:r2(tips),bar:r2(bar),sa:r2(sa),fr:r2(fr),to:r2(to),claim:r2(claim),rate,net:r2(n('sales')),pshare:r2(pshare),pct:tips?to/tips:0}
+}
+function cleanHoc(h){const o={};HF.forEach(k=>{if(isFinite(+h[k])&&+h[k])o[k]=+h[k]});o.fr=!!h.fr;o.prix=!!h.prix;o.c=hocCalc(o);return o}
+function hocRead(){const v={};HF.forEach(k=>{const e=$('h_'+k);if(e&&e.value!=='')v[k]=+e.value});v.fr=$('h_fr').checked;v.prix=$('h_prix').checked;return v}
+let hocEditing=null;
+function hocLive(){
+  const c=hocCalc(hocRead());
+  $('hc_claim').textContent=money(c.claim);$('hc_bar').textContent=money(c.bar);$('hc_sa').textContent=money(c.sa);$('hc_fr').textContent=money(c.fr);
+  $('hc_rate').textContent=c.rate?'('+Math.round(c.rate*100)+'%)':'';$('hc_pct').textContent=Math.round(c.pct*1000)/10+'%';
+  $('hc_note').textContent=!c.tips?'Enter your checkout numbers. The math updates as you type.':
+    (!(+$('h_srv').value>0&&+$('h_sa').value>0)?'Add servers and SAs to work out the SA tip-out.':
+    'From '+money(c.tips)+' in tips'+(c.net?' on '+money(c.net)+' in sales ('+Math.round(c.tips/c.net*1000)/10+'%)':'')+(c.pshare?' + '+money(c.pshare)+' prix fixe share':'')+'.');
+  $('hsave').disabled=!c.tips&&!c.pshare;
+}
+function hPick(which,val){
+  document.querySelectorAll('#hdays button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===which));
+  $('hd').hidden=which!=='other';
+  if(which==='today')$('hd').value=shiftDay();else if(which==='yday')$('hd').value=shiftDay(1);else if(val)$('hd').value=val;
+}
+function hocReset(){
+  hocEditing=null;HF.forEach(k=>{const e=$('h_'+k);if(e)e.value=''});$('h_note').value='';$('h_fr').checked=false;$('h_prix').checked=false;$('prixF').hidden=true;
+  const last=get('ab-hoccrew',null);if(last){if(last.srv)$('h_srv').value=last.srv;if(last.sa)$('h_sa').value=last.sa;$('h_fr').checked=!!last.fr}
+  $('hdays').hidden=false;hPick('today');$('hftitle').textContent='HoC shift';$('hsave').textContent='Fold it in';$('heditbar').hidden=true;hocLive();
+}
+function hocLoad(k){
+  const t=tips[k],h=t.hoc||{};hocEditing=k;
+  HF.forEach(f=>{const e=$('h_'+f);if(e)e.value=h[f]!=null&&h[f]!==0?h[f]:''});
+  $('h_hrs').value=t.hours||'';$('h_note').value=t.note&&t.note!=='HoC'?t.note:'';
+  $('h_fr').checked=!!h.fr;$('h_prix').checked=!!h.prix;$('prixF').hidden=!h.prix;
+  if(h.prix||h.gbar||h.gsa||h.gfr||h.ghost||t.hours)$('hmore').open=true;
+  $('hdays').hidden=true;$('hd').hidden=false;$('hd').value=k;
+  $('hftitle').textContent='Editing '+nice(k);$('hsave').textContent='Save changes';$('heditbar').hidden=false;$('hmsg').textContent='';hocLive();
+}
+$('hf').addEventListener('input',hocLive);
+$('h_prix').addEventListener('change',()=>{$('prixF').hidden=!$('h_prix').checked;hocLive()});
+$('hdays').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b)return;hPick(b.dataset.day);if(b.dataset.day==='other'){$('hd').focus();try{$('hd').showPicker()}catch(err){}}});
+$('hf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const date=$('hd').value;if(!DATE_RE.test(date)){$('hmsg').textContent='Pick a date.';$('hmsg').className='msg err';return}
+  const v=hocRead(),c=hocCalc(v);if(!c.tips&&!c.pshare){$('hmsg').textContent='Add your card or cash tips.';$('hmsg').className='msg err';return}
+  const h=cleanHoc(v);delete h.hrs;
+  const existed=!hocEditing&&tips[date]&&!tips[date].del;
+  if(hocEditing&&hocEditing!==date)delTip(hocEditing);
+  setTip(date,{amount:c.claim,hours:+v.hrs||0,note:$('h_note').value.trim()||'HoC',hoc:h});
+  put('ab-hoccrew',{srv:v.srv,sa:v.sa,fr:v.fr});
+  const r=rel(date);$('hmsg').className='msg';$('hmsg').textContent=(existed||hocEditing?'Updated':'Saved')+' — you claim '+money(c.claim)+' for '+(r===nice(date)?r:r.toLowerCase())+'.';
+  anchor=parse(date);hocReset();render();
+});
+$('hcancel').addEventListener('click',()=>{hocReset();$('hmsg').textContent=''});
+$('hdel').addEventListener('click',()=>{const k=hocEditing,old={...tips[k]};delTip(k);hocReset();render();toast('Deleted '+nice(k)+'.',()=>{setTip(k,old);render()})});
+
+/* ---------- Quick / HoC switch ---------- */
+function setMode(m){
+  document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  $('f').hidden=m!=='quick';$('hf').hidden=m!=='hoc';$('hocPP').hidden=m!=='hoc';put('ab-mode',m);
+  if(m==='hoc'&&!hocEditing)hocLive();
+}
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+
+/* ---------- HoC pay periods: two weeks, Saturday to Friday (first one starts Oct 10, 2026) ---------- */
+const PP0=new Date(2026,9,10);
+function ppStart(k){const d=parse(k),i=Math.floor(Math.round((d-PP0)/864e5)/14);const s=new Date(PP0);s.setDate(s.getDate()+i*14);return s}
+function renderPP(){
+  const ks=live().filter(k=>tips[k].hoc).sort();
+  if(!ks.length){$('ppTitle').textContent='HoC pay periods';$('season').innerHTML='';$('pplist').innerHTML='<li class="empty">Your HoC pay periods will show up here after your first HoC shift.</li>';return}
+  const tot=ks.reduce((a,k)=>{const c=tips[k].hoc.c;a.sales+=c.net;a.tips+=c.tips;a.claim+=+tips[k].amount;return a},{sales:0,tips:0,claim:0});
+  const pctOut=tot.tips?(tot.tips-tot.claim)/tot.tips:0,tipPct=tot.sales?tot.tips/tot.sales:0;
+  $('season').innerHTML=[['Claimed',money(tot.claim)],['Total tips',money(tot.tips)],['Tipped out',Math.round(pctOut*1000)/10+'%'],['Tips ÷ sales',tot.sales?Math.round(tipPct*1000)/10+'%':'–']]
+    .map(x=>`<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('');
+  $('ppTitle').textContent='HoC · '+ks.length+(ks.length===1?' shift':' shifts');
+  const groups={};ks.forEach(k=>{const s=ymd(ppStart(k));(groups[s]=groups[s]||[]).push(k)});
+  $('pplist').innerHTML=Object.keys(groups).sort().reverse().map(s=>{
+    const g=groups[s],a=parse(s),b=new Date(a);b.setDate(b.getDate()+13);
+    const t=g.reduce((x,k)=>{const c=tips[k].hoc.c;x.s+=c.net;x.t+=c.tips;x.o+=c.to;x.c+=+tips[k].amount;return x},{s:0,t:0,o:0,c:0});
+    const lbl=MON[a.getMonth()]+' '+a.getDate()+' – '+(b.getMonth()!==a.getMonth()?MON[b.getMonth()]+' ':'')+b.getDate();
+    return `<li><div class="top"><span><b style="font:600 16px 'Work Sans',sans-serif;color:var(--cream)">${esc(lbl)}</b></span><b>${esc(money(t.c))}</b></div>
+      <div class="sub"><span>${g.length} shift${g.length>1?'s':''}</span><span>Tips ${esc(money(t.t))}</span><span>Out ${esc(money(r2(t.o)))} (${t.t?Math.round(t.o/t.t*1000)/10:0}%)</span><span>Sales ${esc(money(t.s))}</span></div></li>`}).join('');
+}
+$('ppx').addEventListener('click',()=>{const k=live().filter(x=>tips[x].hoc).sort();if(!k.length){toast('No HoC shifts yet.');return}
+  download('apronbook-hoc-'+ymd(new Date())+'.csv',csv(k,'HoC shifts'),'text/csv')});
 /* ---------- files ---------- */
 function download(name,text,type){
   const url=URL.createObjectURL(new Blob([text],{type}));
@@ -386,9 +573,9 @@ function download(name,text,type){
   setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 function csv(keys,label){
-  const L=['Date,Day,Tips,Hours,Per hour,Note'];
-  keys.forEach(k=>{const t=tips[k],d=parse(k);
-    L.push([k,DAY[d.getDay()],(+t.amount).toFixed(2),t.hours||'',t.hours?(t.amount/t.hours).toFixed(2):'','"'+String(t.note||'').replace(/"/g,'""')+'"'].join(','))});
+  const L=['Date,Day,Take-home,Hours,Per hour,Note,Total tips,Tipped out,Net sales'];
+  keys.forEach(k=>{const t=tips[k],d=parse(k),c=t.hoc&&t.hoc.c;
+    L.push([k,DAY[d.getDay()],(+t.amount).toFixed(2),t.hours||'',t.hours?(t.amount/t.hours).toFixed(2):'','"'+String(t.note||'').replace(/"/g,'""')+'"',c?c.tips.toFixed(2):'',c?c.to.toFixed(2):'',c?c.net.toFixed(2):''].join(','))});
   L.push('');L.push(['Total','',sum(keys).toFixed(2),hrs(keys)||'','','"'+keys.length+' shifts – '+label+'"'].join(','));
   return L.join('\r\n');
 }
@@ -399,7 +586,7 @@ $('xa').addEventListener('click',()=>{const k=live().sort();
   if(!k.length){toast('No tips yet.');return}
   download('apronbook-all-'+ymd(new Date())+'.csv',csv(k,'all time'),'text/csv')});
 $('bk').addEventListener('click',()=>{
-  const out={};live().forEach(k=>{const t=tips[k];out[k]={amount:t.amount,hours:t.hours,note:t.note}});
+  const out={};live().forEach(k=>{const t=tips[k];out[k]={amount:t.amount,hours:t.hours,note:t.note,...(t.hoc?{hoc:t.hoc}:{})}});
   download('apronbook-backup-'+ymd(new Date())+'.json',JSON.stringify({app:'apronbook',version:1,exported:new Date().toISOString(),weekStart,tips:out},null,1),'application/json');
   lastBackup=Date.now();put('ab-backup',lastBackup);render();
 });
@@ -413,7 +600,7 @@ $('rsf').addEventListener('change',()=>{
   f.text().then(t=>{
     const j=JSON.parse(t),src=j&&j.tips;if(!src||typeof src!=='object')throw 0;
     const clean={};
-    for(const[k,v]of Object.entries(src)){if(DATE_RE.test(k)&&v&&!v.del&&isFinite(+v.amount))clean[k]={amount:+v.amount,hours:+v.hours||0,note:String(v.note||'').slice(0,120)}}
+    for(const[k,v]of Object.entries(src)){if(DATE_RE.test(k)&&v&&!v.del&&isFinite(+v.amount))clean[k]={amount:+v.amount,hours:+v.hours||0,note:String(v.note||'').slice(0,120),...(v.hoc&&typeof v.hoc==='object'?{hoc:cleanHoc(v.hoc)}:{})}}
     const count=Object.keys(clean).length;if(!count)throw 0;
     pendingRestore={tips:clean,count};$('rs').textContent='Tap to restore '+count+' days';
     setTimeout(()=>{if(pendingRestore&&pendingRestore.tips===clean){pendingRestore=null;$('rs').textContent='Restore a backup'}},15000);
@@ -499,6 +686,7 @@ $('installX').addEventListener('click',()=>{$('install').hidden=true;put('ab-hid
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 
 setForm(null);render();renderAcct();
+hocReset();setMode(get('ab-mode','quick')==='hoc'||location.hash==='#hoc'?'hoc':'quick');
 window.addEventListener('load',initSync);
 }
 </script>
